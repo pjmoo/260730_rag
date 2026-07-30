@@ -65,9 +65,11 @@ public class MainController {
     @PostMapping("/chat")
     public String chat(
             @RequestParam String question,
+            @RequestParam String category,
             RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("chat",
-                documentService.chat(question)
+//                documentService.chat(question)
+                documentService.chat(question, category)
         );
         return "redirect:/";
     }

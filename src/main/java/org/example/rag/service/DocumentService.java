@@ -2,6 +2,8 @@ package org.example.rag.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
@@ -78,5 +80,20 @@ public class DocumentService {
 
     public String chat(String question) {
         return chatClient.prompt().user(question).call().content();
+    }
+
+    public String chat(String question, String category) {
+        ChatResponse response = chatClient.prompt()
+                .advisors(
+                        a -> a.param(
+                                QuestionAnswerAdvisor.FILTER_EXPRESSION,
+                                "category == %s".formatted(category))
+                )
+                .user(question)
+                .call().chatResponse();
+        System.out.println("RETRIEVED_DOCUMENTS = %s".formatted(
+                response.getMetadata().get(
+                        QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS)));
+        return response.getResult().getOutput().getText();
     }
 }
