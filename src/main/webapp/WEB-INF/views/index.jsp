@@ -7,6 +7,19 @@
 <body>
 <h1>RAG</h1>
 <section>
+    <%--  ingest  --%>
+    <form method="post" action="/ingest">
+        <select name="chunkSize">
+            <option value="200">200 (작게)</option>
+            <option value="1000">1000 (크게)</option>
+        </select>
+        <button>주입</button>
+    </form>
+    <c:if test="${not empty chunks}">
+        <p>결과 사이즈 : ${chunks}</p>
+    </c:if>
+</section>
+<section>
     <%--  search  --%>
     <form method="post" action="/search">
         <input name="query" placeholder="유사도 검색">

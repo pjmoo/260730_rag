@@ -51,4 +51,14 @@ public class MainController {
         );
         return "redirect:/";
     }
+
+    @PostMapping("/ingest")
+    public String ingest(
+            @RequestParam int chunkSize,
+            RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("chunks",
+                documentService.ingest(chunkSize)
+        );
+        return "redirect:/";
+    }
 }
