@@ -1,6 +1,7 @@
 package org.example.rag.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
@@ -71,5 +72,11 @@ public class DocumentService {
         vectorStore.add(chunks);
 //        vectorStore.delete("source == 'sample.txt'");
         return chunks.size(); // 토큰화되어서 분할된 Document N개
+    }
+
+    private final ChatClient chatClient; // ragChatClient
+
+    public String chat(String question) {
+        return chatClient.prompt().user(question).call().content();
     }
 }
