@@ -87,13 +87,13 @@ public class DocumentService {
                 .advisors(
                         a -> a.param(
                                 QuestionAnswerAdvisor.FILTER_EXPRESSION,
-                                "category == %s".formatted(category))
+                                "category == '%s'".formatted(category))
                 )
                 .user(question)
                 .call().chatResponse();
-        System.out.println("RETRIEVED_DOCUMENTS = %s".formatted(
-                response.getMetadata().get(
-                        QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS)));
+        Object docs = response.getMetadata().get(
+                QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS);
+        System.out.println("RETRIEVED_DOCUMENTS = %s".formatted(docs));
         return response.getResult().getOutput().getText();
     }
 }
