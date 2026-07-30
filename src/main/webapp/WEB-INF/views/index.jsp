@@ -10,7 +10,7 @@
 <section>
     <%--  chat  --%>
     <form method="post" action="/chat">
-        <input name="query" placeholder="RAG로 질문">
+        <input name="question" placeholder="RAG로 질문">
         <button>검색</button>
     </form>
     <c:if test="${not empty chat}">
