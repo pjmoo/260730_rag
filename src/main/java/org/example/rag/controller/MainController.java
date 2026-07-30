@@ -61,4 +61,14 @@ public class MainController {
         );
         return "redirect:/";
     }
+
+    @PostMapping("/chat")
+    public String chat(
+            @RequestParam String question,
+            RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("chat",
+                documentService.chat(question)
+        );
+        return "redirect:/";
+    }
 }
