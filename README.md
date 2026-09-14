@@ -1,5 +1,46 @@
 # 🚀 Spring AI RAG (Retrieval-Augmented Generation) 실습 프로젝트
 
+<!-- workspace-readme-learning:start -->
+## 파일과 연결한 학습 안내
+
+아래 설명은 이 폴더의 실제 소스와 빌드 설정을 기준으로 정리했습니다. 기존 소개의 기능 설명은 연결된 파일과 함께 확인할 수 있습니다.
+
+### 주요 파일과 역할
+
+| 파일 | 역할과 읽을 내용 |
+| --- | --- |
+| [pom.xml](<pom.xml>) | Maven 의존성·플러그인·패키징 설정 |
+| [src/main/java/org/example/rag/controller/MainController.java](<src/main/java/org/example/rag/controller/MainController.java>) | 요청 매핑·입력 바인딩과 응답 처리 — `index`, `embed`, `document` |
+| [src/main/java/org/example/rag/RagApplication.java](<src/main/java/org/example/rag/RagApplication.java>) | Spring Boot 애플리케이션 진입점 — `main` |
+| [src/main/java/org/example/rag/service/DocumentService.java](<src/main/java/org/example/rag/service/DocumentService.java>) | 업무 처리와 외부 의존성 호출 — `save`, `search`, `ingest` |
+| [src/main/java/org/example/rag/service/EmbeddingService.java](<src/main/java/org/example/rag/service/EmbeddingService.java>) | 업무 처리와 외부 의존성 호출 — `embed` |
+| [HELP.md](<HELP.md>) | 설계·학습·운영 내용을 설명하는 문서 |
+| [src/main/java/org/example/rag/config/RagConfig.java](<src/main/java/org/example/rag/config/RagConfig.java>) | 빈 등록 또는 외부 설정 구성 — `ragChatClient` |
+| [src/main/java/org/example/rag/ServletInitializer.java](<src/main/java/org/example/rag/ServletInitializer.java>) | Java 타입과 동작 정의 |
+| [src/main/webapp/WEB-INF/views/index.jsp](<src/main/webapp/WEB-INF/views/index.jsp>) | RAG 화면 — 서버 모델을 표시하는 JSP |
+| [src/test/java/org/example/rag/RagApplicationTests.java](<src/test/java/org/example/rag/RagApplicationTests.java>) | 테스트 코드 |
+
+### 실행과 설정 확인
+
+- [pom.xml](<pom.xml>)의 의존성과 패키징을 기준으로 구성합니다. 선언된 Java 설정은 17입니다.
+- 저장소 루트에서 `.\mvnw.cmd spring-boot:run`으로 Spring Boot를 실행합니다.
+- 환경 설정: [src/main/resources/application-dev.properties](<src/main/resources/application-dev.properties>), [src/main/resources/application.properties](<src/main/resources/application.properties>).
+- 코드·설정에서 참조하는 환경 변수 이름: `DB_HOST`, `DB_NAME`, `DB_PASSWORD`, `DB_PORT`, `DB_USERNAME`, `GEMINI_API_KEY`, `GROQ_API_KEY`. 기본값과 필수 여부는 각 참조 위치에서 확인합니다.
+
+### 관련 PDF와 보충 설명
+
+- [7/30 강의](<../260629_ex/새 폴더/7-30/README.md>): 임베딩·청킹·VectorStore·검색 기반 답변을 연결합니다.
+
+이 링크는 구현을 이해하기 위한 관련 기초 자료입니다. 해당 강의가 이 저장소의 모든 기능이나 이후 버전의 API를 설명한다는 뜻은 아닙니다.
+
+### 읽는 순서와 복습
+
+- 문서 적재와 질문 처리를 나누고 검색된 근거가 모델 입력에 들어가는 위치를 읽습니다. 차원·모델 호환성, 빈 검색 결과, 중복 적재와 사용자별 문서 접근 범위를 확인합니다.
+
+테스트 소스가 포함되어 있습니다. 이 문서 수정 작업에서는 애플리케이션·DB·외부 API 테스트를 실행하지 않았으므로 실행 결과를 보장하는 기록은 아닙니다.
+
+<!-- workspace-readme-learning:end -->
+
 이 프로젝트는 **Spring Boot**와 **Spring AI** 라이브러리를 활용하여 최신 LLM(대형 언어 모델) 및 벡터 데이터베이스를 연동하고, **RAG(검색 증강 생성)** 서비스를 구축하는 실습 프로젝트입니다.
 
 ---
@@ -69,3 +110,28 @@
    `mvnw spring-boot:run` 또는 개발 IDE에서 `RagApplication`을 실행합니다.
 4. **브라우저 접속**:
    `http://localhost:8080` 으로 접속하여 직접 문서를 적재하고 RAG 채팅을 테스트해 봅니다!
+
+<!-- pdf-til-supplement:start -->
+## TIL 부연 설명 — PDF와 연결하기
+
+기존 실습 내용을 이해하기 위한 PDF 기반 부연 설명이다. 아래 예시는 개념을 설명하기 위한 것이며, 이 프로젝트에서 실행해 관찰한 결과와는 구분한다. 페이지 번호는 표지를 포함한 PDF 순서다.
+
+함께 읽을 파일: [src/main/java/org/example/rag/controller/MainController.java](<src/main/java/org/example/rag/controller/MainController.java>) · [src/main/java/org/example/rag/RagApplication.java](<src/main/java/org/example/rag/RagApplication.java>) · [src/main/java/org/example/rag/service/DocumentService.java](<src/main/java/org/example/rag/service/DocumentService.java>)
+
+### RAG의 검색 단계와 생성 단계
+
+RAG는 문서를 조각으로 나누어 검색 가능하게 저장하고 질문과 관련된 조각을 찾아 답변의 근거로 전달한다. 생성 모델의 지식을 다시 학습시키는 과정과 다르다. 문서와 질문의 벡터는 같은 임베딩 공간에서 비교해야 하며 차원이 같다는 것만으로 서로 다른 모델의 벡터가 호환되지는 않는다.
+
+**예시로 이해하기:** 답변이 틀리면 먼저 원하는 문서가 적재되었는지, 적절한 조각이 검색되었는지, 마지막으로 모델이 근거를 제대로 사용했는지 분리해 확인한다. top-k를 무조건 늘리면 관련 없는 정보도 늘어날 수 있으므로 검색 결과와 출처를 함께 관찰한다.
+
+근거: 332-1 RAG와 VectorDB 기초 — [14쪽](<../260629_ex/새 폴더/7-30/332-1_RAG와_VectorDB_기초.pdf#page=14>) · [19쪽](<../260629_ex/새 폴더/7-30/332-1_RAG와_VectorDB_기초.pdf#page=19>) · [27쪽](<../260629_ex/새 폴더/7-30/332-1_RAG와_VectorDB_기초.pdf#page=27>) · [37쪽](<../260629_ex/새 폴더/7-30/332-1_RAG와_VectorDB_기초.pdf#page=37>) · [45쪽](<../260629_ex/새 폴더/7-30/332-1_RAG와_VectorDB_기초.pdf#page=45>)
+
+### 청크와 메타데이터가 답변 품질을 결정한다
+
+Document는 본문뿐 아니라 식별자와 메타데이터를 갖는다. 청크가 너무 작으면 맥락을 잃고 너무 크면 검색에 불필요한 내용이 섞인다. 원문 파일·페이지·소유자 정보를 함께 저장하면 답변 출처를 표시하고 검색 대상을 제한할 수 있다.
+
+**예시로 이해하기:** 사내 문서 검색에서는 사용자가 읽을 수 있는 문서만 검색 단계에서 걸러야 한다. 검색 후 화면에서 숨기는 것은 이미 모델에 전달된 정보의 노출을 막지 못한다. 같은 문서를 재업로드할 때 중복 적재와 기존 조각 갱신 방식도 정한다.
+
+근거: 332-2 Spring Boot 기반 RAG 구현 — [9쪽](<../260629_ex/새 폴더/7-30/332-2_Spring_Boot_기반_RAG_구현.pdf#page=9>) · [11쪽](<../260629_ex/새 폴더/7-30/332-2_Spring_Boot_기반_RAG_구현.pdf#page=11>) · [25쪽](<../260629_ex/새 폴더/7-30/332-2_Spring_Boot_기반_RAG_구현.pdf#page=25>) · [27쪽](<../260629_ex/새 폴더/7-30/332-2_Spring_Boot_기반_RAG_구현.pdf#page=27>) · [30쪽](<../260629_ex/새 폴더/7-30/332-2_Spring_Boot_기반_RAG_구현.pdf#page=30>) · [35쪽](<../260629_ex/새 폴더/7-30/332-2_Spring_Boot_기반_RAG_구현.pdf#page=35>)
+
+<!-- pdf-til-supplement:end -->
